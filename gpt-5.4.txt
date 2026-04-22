@@ -1,0 +1,1028 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `4d800da9-7ed0-4a3a-a073-24e67d7525cf`  
+> - **Started:** 4/22/2026, 5:26:01 AM  
+> - **Duration:** 39s  
+> - **Exported:** 4/22/2026, 5:26:40 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_e5e78cf3.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 5s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_e5e78cf3.txt.**
+
+/tmp/prompt_e5e78cf3.txt
+
+<details>
+<summary>58 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: cookiecutter/cookiecutter
+7. - Local repo: /tmp/bugbash_gen-case__cookiecutter__config-merge-modes__data-handling__48ce402c_gpt-5.4_mzdhat34/repo  (read & edit files here)
+8. - Docker container: bugbash-a989b0df  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Built-in shortcuts like gh: stopped working after upgrading
+12. 
+13. I just updated cookiecutter to the latest version and now I'm getting errors when trying to use the built-in GitHub shorthand to create projects.
+14. 
+15. I've been using `cookiecutter gh:audreyr/cookiecutter-pypackage` for months and it always worked fine. After the upgrade, it no longer resolves to the GitHub URL. It seems like it can't find the shortcut anymore.
+16. 
+17. I have a custom `.cookiecutterrc` file where I define a couple of my own shortcuts for internal repos at my company. Something like:
+18. 
+19. ```yaml
+20. abbreviations:
+21.     internal-api: "https://gitlab.mycompany.com/templates/api-template"
+22. ```
+23. 
+24. My custom shortcuts still work fine, but the standard ones that come out of the box (like `gh:`, `gl:`, `bb:`) seem to have disappeared. If I remove my config file entirely, the built-in shortcuts come back. It's like having a config file with custom shortcuts causes the default ones to go away.
+25. 
+26. I'm on Python 3.10 on Ubuntu 22.04. I tried reinstalling cookiecutter from scratch but same result. Maybe the YAML parsing changed or something? Or could this be related to the PyYAML version?
+27. 
+28. This is pretty annoying because our team's onboarding docs tell people to set up their `.cookiecutterrc` with company shortcuts and then use `gh:` for open source templates. Now that workflow is completely broken — people have to type out full GitHub URLs.
+29. 
+30. Anyone else seeing this?
+31. 
+32. ## Setup (if needed)
+33. ```bash
+34. docker exec bugbash-a989b0df bash -c "cd /repo && pip install -e ."
+35. ```
+36. 
+37. ## Testing
+38. Files are bind-mounted — edits in /tmp/bugbash_gen-case__cookiecutter__config-merge-modes__data-handling__48ce402c_gpt-5.4_mzdhat34/repo are immediately visible
+39. in the container. No sync step is needed.
+40. ```bash
+41. docker exec bugbash-a989b0df bash -c "cd /repo && python3 -m pytest tests/test_get_config.py::test_get_config tests/test_get_user_config.py::test_default_config_from_env_variable tests/test_get_user_config.py::test_get_user_config_valid tests/test_get_user_config.py::test_specify_config_path -xvs"
+42. ```
+43. 
+44. ## Workflow
+45. 1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__cookiecutter__config-merge-modes__data-handling__48ce402c_gpt-5.4_mzdhat34/repo.
+46.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+47. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+48. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__cookiecutter__config-merge-modes__data-handling__48ce402c_gpt-5.4_mzdhat34/repo.
+49. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+50.    docker exec bugbash-a989b0df bash -c "cd /repo && python3 -m pytest tests/test_get_config.py::test_get_config tests/test_get_user_config.py::test_default_config_from_env_variable tests/test_get_user_config.py::test_get_user_config_valid tests/test_get_user_config.py::test_specify_config_path -xvs"
+51. 5. **Iterate** until all tests pass.
+52. 6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__cookiecutter__config-merge-modes__data-handling__48ce402c_gpt-5.4_mzdhat34/repo && git diff` to output the final patch.
+53. 
+54. IMPORTANT:
+55. - Only modify files necessary to fix the bug.
+56. - Do NOT refactor or change unrelated code.
+57. - Ensure ALL existing tests still pass.
+58.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 12s</sub>
+
+### 💬 Copilot
+
+I found the failure mode from the prompt: user-defined config is likely replacing, not merging, the built-in abbreviations. I’m tracing the config-loading path now and will patch only that behavior.
+
+---
+
+<sub>⏱️ 12s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_gen-case__cookiecutter__config-merge-modes__data-handling__48ce402c_gpt-5.4_mzdhat34/repo/cookiecutter**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "abbreviations|get_user_config|get_config|DEFAULT_CONFIG|BUILTIN",
+  "path": "/tmp/bugbash_gen-case__cookiecutter__config-merge-modes__data-handling__48ce402c_gpt-5.4_mzdhat34/repo/cookiecutter",
+  "output_mode": "content",
+  "glob": "**/*.py",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>29 lines</summary>
+
+```
+/tmp/bugbash_gen-case__cookiecutter__config-merge-modes__data-handling__48ce402c_gpt-5.4_mzdhat34/repo/cookiecutter/cli.py:21:from cookiecutter.config import get_user_config
+/tmp/bugbash_gen-case__cookiecutter__config-merge-modes__data-handling__48ce402c_gpt-5.4_mzdhat34/repo/cookiecutter/cli.py:66:    config = get_user_config(passed_config_file, default_config)
+/tmp/bugbash_gen-case__cookiecutter__config-merge-modes__data-handling__48ce402c_gpt-5.4_mzdhat34/repo/cookiecutter/main.py:17:from cookiecutter.config import get_user_config
+/tmp/bugbash_gen-case__cookiecutter__config-merge-modes__data-handling__48ce402c_gpt-5.4_mzdhat34/repo/cookiecutter/main.py:83:    config_dict = get_user_config(
+/tmp/bugbash_gen-case__cookiecutter__config-merge-modes__data-handling__48ce402c_gpt-5.4_mzdhat34/repo/cookiecutter/main.py:89:        abbreviations=config_dict['abbreviations'],
+/tmp/bugbash_gen-case__cookiecutter__config-merge-modes__data-handling__48ce402c_gpt-5.4_mzdhat34/repo/cookiecutter/config.py:22:BUILTIN_ABBREVIATIONS = {
+/tmp/bugbash_gen-case__cookiecutter__config-merge-modes__data-handling__48ce402c_gpt-5.4_mzdhat34/repo/cookiecutter/config.py:28:DEFAULT_CONFIG = {
+/tmp/bugbash_gen-case__cookiecutter__config-merge-modes__data-handling__48ce402c_gpt-5.4_mzdhat34/repo/cookiecutter/config.py:32:    'abbreviations': BUILTIN_ABBREVIATIONS,
+/tmp/bugbash_gen-case__cookiecutter__config-merge-modes__data-handling__48ce402c_gpt-5.4_mzdhat34/repo/cookiecutter/config.py:94:def get_config(config_path: Path | str) -> dict[str, Any]:
+/tmp/bugbash_gen-case__cookiecutter__config-merge-modes__data-handling__48ce402c_gpt-5.4_mzdhat34/repo/cookiecutter/config.py:112:        DEFAULT_CONFIG, yaml_dict, replace_keys=frozenset({'abbreviations'})
+/tmp/bugbash_gen-case__cookiecutter__config-merge-modes__data-handling__48ce402c_gpt-5.4_mzdhat34/repo/cookiecutter/config.py:118:def get_user_config(
+/tmp/bugbash_gen-case__cookiecutter__config-merge-modes__data-handling__48ce402c_gpt-5.4_mzdhat34/repo/cookiecutter/config.py:142:        return _normalize_config_paths(merge_configs(DEFAULT_CONFIG, default_config))
+/tmp/bugbash_gen-case__cookiecutter__config-merge-modes__data-handling__48ce402c_gpt-5.4_mzdhat34/repo/cookiecutter/config.py:147:        return _normalize_config_paths(copy.copy(DEFAULT_CONFIG))
+/tmp/bugbash_gen-case__cookiecutter__config-merge-modes__data-handling__48ce402c_gpt-5.4_mzdhat34/repo/cookiecutter/config.py:152:        return get_config(config_file)
+/tmp/bugbash_gen-case__cookiecutter__config-merge-modes__data-handling__48ce402c_gpt-5.4_mzdhat34/repo/cookiecutter/config.py:162:            return get_config(USER_CONFIG_PATH)
+/tmp/bugbash_gen-case__cookiecutter__config-merge-modes__data-handling__48ce402c_gpt-5.4_mzdhat34/repo/cookiecutter/config.py:164:        return copy.copy(DEFAULT_CONFIG)
+/tmp/bugbash_gen-case__cookiecutter__config-merge-modes__data-handling__48ce402c_gpt-5.4_mzdhat34/repo/cookiecutter/config.py:169:        return get_config(env_config_file)
+/tmp/bugbash_gen-case__cookiecutter__config-merge-modes__data-handling__48ce402c_gpt-5.4_mzdhat34/repo/cookiecutter/exceptions.py:54:    Raised when get_config() is passed a path to a config file, but no file
+/tmp/bugbash_gen-case__cookiecutter__config-merge-modes__data-handling__48ce402c_gpt-5.4_mzdhat34/repo/cookiecutter/repository.py:41:def expand_abbreviations(template: str, abbreviations: dict[str, str]) -> str:
+/tmp/bugbash_gen-case__cookiecutter__config-merge-modes__data-handling__48ce402c_gpt-5.4_mzdhat34/repo/cookiecutter/repository.py:42:    """Expand abbreviations in a template name.
+/tmp/bugbash_gen-case__cookiecutter__config-merge-modes__data-handling__48ce402c_gpt-5.4_mzdhat34/repo/cookiecutter/repository.py:45:    :param abbreviations: Abbreviation definitions.
+/tmp/bugbash_gen-case__cookiecutter__config-merge-modes__data-handling__48ce402c_gpt-5.4_mzdhat34/repo/cookiecutter/repository.py:47:    if template in abbreviations:
+/tmp/bugbash_gen-case__cookiecutter__config-merge-modes__data-handling__48ce402c_gpt-5.4_mzdhat34/repo/cookiecutter/repository.py:48:        expanded = abbreviations[template]
+/tmp/bugbash_gen-case__cookiecutter__config-merge-modes__data-handling__48ce402c_gpt-5.4_mzdhat34/repo/cookiecutter/repository.py:57:    if prefix in abbreviations:
+/tmp/bugbash_gen-case__cookiecutter__config-merge-modes__data-handling__48ce402c_gpt-5.4_mzdhat34/repo/cookiecutter/repository.py:58:        expanded = abbreviations[prefix].format(rest)
+/tmp/bugbash_gen-case__cookiecutter__config-merge-modes__data-handling__48ce402c_gpt-5.4_mzdhat34/repo/cookiecutter/repository.py:83:    abbreviations: dict[str, str],
+/tmp/bugbash_gen-case__cookiecutter__config-merge-modes__data-handling__48ce402c_gpt-5.4_mzdhat34/repo/cookiecutter/repository.py:93:    Applies repository abbreviations to the template reference.
+/tmp/bugbash_gen-case__cookiecutter__config-merge-modes__data-handling__48ce402c_gpt-5.4_mzdhat34/repo/cookiecutter/repository.py:99:    :param abbreviations: A dictionary of repository abbreviation
+/tmp/bugbash_gen-case__cookiecutter__config-merge-modes__data-handling__48ce402c_gpt-5.4_mzdhat34/repo/cookiecutter/repository.py:112:    template = expand_abbreviations(template, abbreviations)
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 12s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__cookiecutter__config-merge-modes__data-handling__48ce402c_gpt-5.4_mzdhat34/repo/cookiecutter/config.py.**
+
+/tmp/bugbash_gen-case__cookiecutter__config-merge-modes__data-handling__48ce402c_gpt-5.4_mzdhat34/repo/cookiecutter/config.py
+
+<details>
+<summary>170 lines</summary>
+
+```
+1. """Global configuration handling."""
+2. 
+3. from __future__ import annotations
+4. 
+5. import collections
+6. import copy
+7. import logging
+8. import os
+9. from typing import TYPE_CHECKING, Any
+10. 
+11. import yaml
+12. 
+13. from cookiecutter.exceptions import ConfigDoesNotExistException, InvalidConfiguration
+14. 
+15. if TYPE_CHECKING:
+16.     from pathlib import Path
+17. 
+18. logger = logging.getLogger(__name__)
+19. 
+20. USER_CONFIG_PATH = os.path.expanduser('~/.cookiecutterrc')
+21. 
+22. BUILTIN_ABBREVIATIONS = {
+23.     'gh': 'https://github.com/{0}.git',
+24.     'gl': 'https://gitlab.com/{0}.git',
+25.     'bb': 'https://bitbucket.org/{0}',
+26. }
+27. 
+28. DEFAULT_CONFIG = {
+29.     'cookiecutters_dir': os.path.expanduser('~/.cookiecutters/'),
+30.     'replay_dir': os.path.expanduser('~/.cookiecutter_replay/'),
+31.     'default_context': collections.OrderedDict([]),
+32.     'abbreviations': BUILTIN_ABBREVIATIONS,
+33. }
+34. 
+35. 
+36. def _expand_path(path: str) -> str:
+37.     """Expand both environment variables and user home in the given path.
+38. 
+39.     Also normalizes the path to remove redundant separators, resolve '..' and '.'
+40.     components, and produce a canonical representation.
+41.     """
+42.     path = os.path.expandvars(path)
+43.     path = os.path.expanduser(path)
+44.     return os.path.normpath(path)
+45. 
+46. 
+47. def merge_configs(
+48.     default: dict[str, Any],
+49.     overwrite: dict[str, Any],
+50.     *,
+51.     replace_keys: frozenset[str] | None = None,
+52. ) -> dict[str, Any]:
+53.     """Recursively update a dict with the key/value pair of another.
+54. 
+55.     Dict values that are dictionaries themselves will be updated, whilst
+56.     preserving existing keys — unless their key appears in ``replace_keys``,
+57.     in which case the overwrite value replaces the default entirely.
+58. 
+59.     :param default: Base configuration dict.
+60.     :param overwrite: Dict whose values take priority over *default*.
+61.     :param replace_keys: Optional set of keys whose dict values should be
+62.         replaced wholesale rather than recursively merged.  This gives
+63.         callers full control over specific sections of the config.
+64.     """
+65.     replace_keys = replace_keys or frozenset()
+66.     new_config = copy.deepcopy(default)
+67. 
+68.     for k, v in overwrite.items():
+69.         # Make sure to preserve existing items in
+70.         # nested dicts, for example `default_context`
+71.         if isinstance(v, dict) and k not in replace_keys:
+72.             new_config[k] = merge_configs(
+73.                 default.get(k, {}), v, replace_keys=replace_keys
+74.             )
+75.         else:
+76.             new_config[k] = v
+77. 
+78.     return new_config
+79. 
+80. 
+81. def _normalize_config_paths(config_dict: dict[str, Any]) -> dict[str, Any]:
+82.     """Expand and normalize all path values in the config dict.
+83. 
+84.     Ensures that path-typed config values are consistently expanded and
+85.     normalized regardless of which code path produced the config.
+86.     """
+87.     path_keys = ('cookiecutters_dir', 'replay_dir')
+88.     for key in path_keys:
+89.         if key in config_dict:
+90.             config_dict[key] = _expand_path(config_dict[key])
+91.     return config_dict
+92. 
+93. 
+94. def get_config(config_path: Path | str) -> dict[str, Any]:
+95.     """Retrieve the config from the specified path, returning a config dict."""
+96.     if not os.path.exists(config_path):
+97.         msg = f'Config file {config_path} does not exist.'
+98.         raise ConfigDoesNotExistException(msg)
+99. 
+100.     logger.debug('config_path is %s', config_path)
+101.     with open(config_path, encoding='utf-8') as file_handle:
+102.         try:
+103.             yaml_dict = yaml.safe_load(file_handle) or {}
+104.         except yaml.YAMLError as e:
+105.             msg = f'Unable to parse YAML file {config_path}.'
+106.             raise InvalidConfiguration(msg) from e
+107.         if not isinstance(yaml_dict, dict):
+108.             msg = f'Top-level element of YAML file {config_path} should be an object.'
+109.             raise InvalidConfiguration(msg)
+110. 
+111.     config_dict = merge_configs(
+112.         DEFAULT_CONFIG, yaml_dict, replace_keys=frozenset({'abbreviations'})
+113.     )
+114. 
+115.     return _normalize_config_paths(config_dict)
+116. 
+117. 
+118. def get_user_config(
+119.     config_file: str | None = None,
+120.     default_config: bool | dict[str, Any] = False,
+121. ) -> dict[str, Any]:
+122.     """Return the user config as a dict.
+123. 
+124.     If ``default_config`` is True, ignore ``config_file`` and return default
+125.     values for the config parameters.
+126. 
+127.     If ``default_config`` is a dict, merge values with default values and return them
+128.     for the config parameters.
+129. 
+130.     If a path to a ``config_file`` is given, that is different from the default
+131.     location, load the user config from that.
+132. 
+133.     Otherwise look up the config file path in the ``COOKIECUTTER_CONFIG``
+134.     environment variable. If set, load the config from this path. This will
+135.     raise an error if the specified path is not valid.
+136. 
+137.     If the environment variable is not set, try the default config file path
+138.     before falling back to the default config values.
+139.     """
+140.     # Do NOT load a config. Merge provided values with defaults and return them instead
+141.     if default_config and isinstance(default_config, dict):
+142.         return _normalize_config_paths(merge_configs(DEFAULT_CONFIG, default_config))
+143. 
+144.     # Do NOT load a config. Return defaults instead.
+145.     if default_config:
+146.         logger.debug("Force ignoring user config with default_config switch.")
+147.         return _normalize_config_paths(copy.copy(DEFAULT_CONFIG))
+148. 
+149.     # Load the given config file
+150.     if config_file and config_file is not USER_CONFIG_PATH:
+151.         logger.debug("Loading custom config from %s.", config_file)
+152.         return get_config(config_file)
+153. 
+154.     try:
+155.         # Does the user set up a config environment variable?
+156.         env_config_file = os.environ['COOKIECUTTER_CONFIG']
+157.     except KeyError:
+158.         # Load an optional user config if it exists
+159.         # otherwise return the defaults
+160.         if os.path.exists(USER_CONFIG_PATH):
+161.             logger.debug("Loading config from %s.", USER_CONFIG_PATH)
+162.             return get_config(USER_CONFIG_PATH)
+163.         logger.debug("User config not found. Loading default config.")
+164.         return copy.copy(DEFAULT_CONFIG)
+165.     else:
+166.         # There is a config environment variable. Try to load it.
+167.         # Do not check for existence, so invalid file paths raise an error.
+168.         logger.debug("User config not found or not specified. Loading default config.")
+169.         return get_config(env_config_file)
+170.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 12s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__cookiecutter__config-merge-modes__data-handling__48ce402c_gpt-5.4_mzdhat34/repo/cookiecutter/main.py.**
+
+/tmp/bugbash_gen-case__cookiecutter__config-merge-modes__data-handling__48ce402c_gpt-5.4_mzdhat34/repo/cookiecutter/main.py
+
+<details>
+<summary>217 lines</summary>
+
+```
+1. """
+2. Main entry point for the `cookiecutter` command.
+3. 
+4. The code in this module is also a good example of how to use Cookiecutter as a
+5. library rather than a script.
+6. """
+7. 
+8. from __future__ import annotations
+9. 
+10. import logging
+11. import os
+12. import sys
+13. from copy import copy
+14. from pathlib import Path
+15. from typing import Any
+16. 
+17. from cookiecutter.config import get_user_config
+18. from cookiecutter.exceptions import InvalidModeException
+19. from cookiecutter.generate import generate_context, generate_files
+20. from cookiecutter.hooks import run_pre_prompt_hook
+21. from cookiecutter.prompt import choose_nested_template, prompt_for_config
+22. from cookiecutter.replay import dump, load
+23. from cookiecutter.repository import determine_repo_dir
+24. from cookiecutter.utils import rmtree
+25. 
+26. logger = logging.getLogger(__name__)
+27. 
+28. 
+29. def cookiecutter(
+30.     template: str,
+31.     checkout: str | None = None,
+32.     no_input: bool = False,
+33.     extra_context: dict[str, Any] | None = None,
+34.     replay: bool | str | None = None,
+35.     overwrite_if_exists: bool = False,
+36.     output_dir: str = '.',
+37.     config_file: str | None = None,
+38.     default_config: bool = False,
+39.     password: str | None = None,
+40.     directory: str | None = None,
+41.     skip_if_file_exists: bool = False,
+42.     accept_hooks: bool = True,
+43.     keep_project_on_failure: bool = False,
+44. ) -> str:
+45.     """
+46.     Run Cookiecutter just as if using it from the command line.
+47. 
+48.     :param template: A directory containing a project template directory,
+49.         or a URL to a git repository.
+50.     :param checkout: The branch, tag or commit ID to checkout after clone.
+51.     :param no_input: Do not prompt for user input.
+52.         Use default values for template parameters taken from `cookiecutter.json`, user
+53.         config and `extra_dict`. Force a refresh of cached resources.
+54.     :param extra_context: A dictionary of context that overrides default
+55.         and user configuration.
+56.     :param replay: Do not prompt for input, instead read from saved json. If
+57.         ``True`` read from the ``replay_dir``.
+58.         if it exists
+59.     :param overwrite_if_exists: Overwrite the contents of the output directory
+60.         if it exists.
+61.     :param output_dir: Where to output the generated project dir into.
+62.     :param config_file: User configuration file path.
+63.     :param default_config: Use default values rather than a config file.
+64.     :param password: The password to use when extracting the repository.
+65.     :param directory: Relative path to a cookiecutter template in a repository.
+66.     :param skip_if_file_exists: Skip the files in the corresponding directories
+67.         if they already exist.
+68.     :param accept_hooks: Accept pre and post hooks if set to `True`.
+69.     :param keep_project_on_failure: If `True` keep generated project directory even when
+70.         generation fails
+71.     """
+72.     if replay and ((no_input is not False) or (extra_context is not None)):
+73.         err_msg = (
+74.             "You can not use both replay and no_input or extra_context "
+75.             "at the same time."
+76.         )
+77.         raise InvalidModeException(err_msg)
+78. 
+79.     # Normalize output_dir to produce canonical path representation,
+80.     # consistent with config path normalization
+81.     output_dir = os.path.normpath(output_dir)
+82. 
+83.     config_dict = get_user_config(
+84.         config_file=config_file,
+85.         default_config=default_config,
+86.     )
+87.     base_repo_dir, cleanup_base_repo_dir = determine_repo_dir(
+88.         template=template,
+89.         abbreviations=config_dict['abbreviations'],
+90.         clone_to_dir=config_dict['cookiecutters_dir'],
+91.         checkout=checkout,
+92.         no_input=no_input,
+93.         password=password,
+94.         directory=directory,
+95.     )
+96.     repo_dir, cleanup = base_repo_dir, cleanup_base_repo_dir
+97.     # Run pre_prompt hook
+98.     repo_dir = str(run_pre_prompt_hook(base_repo_dir)) if accept_hooks else repo_dir
+99.     # Always remove temporary dir if it was created
+100.     cleanup = repo_dir != base_repo_dir
+101. 
+102.     import_patch = _patch_import_path_for_repo(repo_dir)
+103.     template_name = os.path.basename(os.path.abspath(repo_dir))
+104.     if replay:
+105.         with import_patch:
+106.             if isinstance(replay, bool):
+107.                 context_from_replayfile = load(config_dict['replay_dir'], template_name)
+108.             else:
+109.                 path, template_name = os.path.split(os.path.splitext(replay)[0])
+110.                 context_from_replayfile = load(path, template_name)
+111. 
+112.     context_file = os.path.join(repo_dir, 'cookiecutter.json')
+113.     logger.debug('context_file is %s', context_file)
+114. 
+115.     if replay:
+116.         context = generate_context(
+117.             context_file=context_file,
+118.             default_context=config_dict['default_context'],
+119.             extra_context=None,
+120.         )
+121.         logger.debug('replayfile context: %s', context_from_replayfile)
+122.         items_for_prompting = {
+123.             k: v
+124.             for k, v in context['cookiecutter'].items()
+125.             if k not in context_from_replayfile['cookiecutter']
+126.         }
+127.         context_for_prompting = {}
+128.         context_for_prompting['cookiecutter'] = items_for_prompting
+129.         context = context_from_replayfile
+130.         logger.debug('prompting context: %s', context_for_prompting)
+131.     else:
+132.         context = generate_context(
+133.             context_file=context_file,
+134.             default_context=config_dict['default_context'],
+135.             extra_context=extra_context,
+136.         )
+137.         context_for_prompting = context
+138.     # preserve the original cookiecutter options
+139.     # print(context['cookiecutter'])
+140.     context['_cookiecutter'] = {
+141.         k: v for k, v in context['cookiecutter'].items() if not k.startswith("_")
+142.     }
+143. 
+144.     # prompt the user to manually configure at the command line.
+145.     # except when 'no-input' flag is set
+146. 
+147.     with import_patch:
+148.         if {"template", "templates"} & set(context["cookiecutter"].keys()):
+149.             nested_template = choose_nested_template(context, repo_dir, no_input)
+150.             return cookiecutter(
+151.                 template=nested_template,
+152.                 checkout=checkout,
+153.                 no_input=no_input,
+154.                 extra_context=extra_context,
+155.                 replay=replay,
+156.                 overwrite_if_exists=overwrite_if_exists,
+157.                 output_dir=output_dir,
+158.                 config_file=config_file,
+159.                 default_config=default_config,
+160.                 password=password,
+161.                 directory=directory,
+162.                 skip_if_file_exists=skip_if_file_exists,
+163.                 accept_hooks=accept_hooks,
+164.                 keep_project_on_failure=keep_project_on_failure,
+165.             )
+166.         if context_for_prompting['cookiecutter']:
+167.             context['cookiecutter'].update(
+168.                 prompt_for_config(context_for_prompting, no_input)
+169.             )
+170. 
+171.     logger.debug('context is %s', context)
+172. 
+173.     # include template dir or url in the context dict
+174.     context['cookiecutter']['_template'] = template
+175. 
+176.     # include output+dir in the context dict
+177.     context['cookiecutter']['_output_dir'] = os.path.abspath(output_dir)
+178. 
+179.     # include repo dir or url in the context dict
+180.     context['cookiecutter']['_repo_dir'] = f"{repo_dir}"
+181. 
+182.     # include checkout details in the context dict
+183.     context['cookiecutter']['_checkout'] = checkout
+184. 
+185.     dump(config_dict['replay_dir'], template_name, context)
+186. 
+187.     # Create project from local context and project template.
+188.     with import_patch:
+189.         result = generate_files(
+190.             repo_dir=repo_dir,
+191.             context=context,
+192.             overwrite_if_exists=overwrite_if_exists,
+193.             skip_if_file_exists=skip_if_file_exists,
+194.             output_dir=output_dir,
+195.             accept_hooks=accept_hooks,
+196.             keep_project_on_failure=keep_project_on_failure,
+197.         )
+198. 
+199.     # Cleanup (if required)
+200.     if cleanup:
+201.         rmtree(repo_dir)
+202.     if cleanup_base_repo_dir:
+203.         rmtree(base_repo_dir)
+204.     return result
+205. 
+206. 
+207. class _patch_import_path_for_repo:  # noqa: N801
+208.     def __init__(self, repo_dir: Path | str) -> None:
+209.         self._repo_dir = f"{repo_dir}" if isinstance(repo_dir, Path) else repo_dir
+210. 
+211.     def __enter__(self) -> None:
+212.         self._path = copy(sys.path)
+213.         sys.path.append(self._repo_dir)
+214. 
+215.     def __exit__(self, _type, _value, _traceback):  # type: ignore[no-untyped-def]
+216.         sys.path = self._path
+217.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 12s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__cookiecutter__config-merge-modes__data-handling__48ce402c_gpt-5.4_mzdhat34/repo/cookiecutter/repository.py.**
+
+/tmp/bugbash_gen-case__cookiecutter__config-merge-modes__data-handling__48ce402c_gpt-5.4_mzdhat34/repo/cookiecutter/repository.py
+
+<details>
+<summary>151 lines</summary>
+
+```
+1. """Cookiecutter repository functions."""
+2. 
+3. from __future__ import annotations
+4. 
+5. import logging
+6. import os
+7. import re
+8. from typing import TYPE_CHECKING
+9. 
+10. from cookiecutter.exceptions import RepositoryNotFound
+11. from cookiecutter.vcs import clone
+12. from cookiecutter.zipfile import unzip
+13. 
+14. if TYPE_CHECKING:
+15.     from pathlib import Path
+16. 
+17. logger = logging.getLogger(__name__)
+18. 
+19. REPO_REGEX = re.compile(
+20.     r"""
+21. # something like git:// ssh:// file:// etc.
+22. ((((git|hg)\+)?(git|ssh|file|https?):(//)?)
+23.  |                                      # or
+24.  (\w+@[\w\.]+)                          # something like user@...
+25. )
+26. """,
+27.     re.VERBOSE,
+28. )
+29. 
+30. 
+31. def is_repo_url(value: str) -> bool:
+32.     """Return True if value is a repository URL."""
+33.     return bool(REPO_REGEX.match(value))
+34. 
+35. 
+36. def is_zip_file(value: str) -> bool:
+37.     """Return True if value is a zip file."""
+38.     return value.lower().endswith('.zip')
+39. 
+40. 
+41. def expand_abbreviations(template: str, abbreviations: dict[str, str]) -> str:
+42.     """Expand abbreviations in a template name.
+43. 
+44.     :param template: The project template name.
+45.     :param abbreviations: Abbreviation definitions.
+46.     """
+47.     if template in abbreviations:
+48.         expanded = abbreviations[template]
+49.         logger.debug(
+50.             'Expanded abbreviation %r to %r (exact match)', template, expanded
+51.         )
+52.         return expanded
+53. 
+54.     # Split on colon. If there is no colon, rest will be empty
+55.     # and prefix will be the whole template
+56.     prefix, _sep, rest = template.partition(':')
+57.     if prefix in abbreviations:
+58.         expanded = abbreviations[prefix].format(rest)
+59.         logger.debug(
+60.             'Expanded abbreviation prefix %r to %r', prefix, expanded
+61.         )
+62.         return expanded
+63. 
+64.     return template
+65. 
+66. 
+67. def repository_has_cookiecutter_json(repo_directory: str) -> bool:
+68.     """Determine if `repo_directory` contains a `cookiecutter.json` file.
+69. 
+70.     :param repo_directory: The candidate repository directory.
+71.     :return: True if the `repo_directory` is valid, else False.
+72.     """
+73.     repo_directory_exists = os.path.isdir(repo_directory)
+74. 
+75.     repo_config_exists = os.path.isfile(
+76.         os.path.join(repo_directory, 'cookiecutter.json')
+77.     )
+78.     return repo_directory_exists and repo_config_exists
+79. 
+80. 
+81. def determine_repo_dir(
+82.     template: str,
+83.     abbreviations: dict[str, str],
+84.     clone_to_dir: Path | str,
+85.     checkout: str | None,
+86.     no_input: bool,
+87.     password: str | None = None,
+88.     directory: str | None = None,
+89. ) -> tuple[str, bool]:
+90.     """
+91.     Locate the repository directory from a template reference.
+92. 
+93.     Applies repository abbreviations to the template reference.
+94.     If the template refers to a repository URL, clone it.
+95.     If the template is a path to a local repository, use it.
+96. 
+97.     :param template: A directory containing a project template directory,
+98.         or a URL to a git repository.
+99.     :param abbreviations: A dictionary of repository abbreviation
+100.         definitions.
+101.     :param clone_to_dir: The directory to clone the repository into.
+102.     :param checkout: The branch, tag or commit ID to checkout after clone.
+103.     :param no_input: Do not prompt for user input and eventually force a refresh of
+104.         cached resources.
+105.     :param password: The password to use when extracting the repository.
+106.     :param directory: Directory within repo where cookiecutter.json lives.
+107.     :return: A tuple containing the cookiecutter template directory, and
+108.         a boolean describing whether that directory should be cleaned up
+109.         after the template has been instantiated.
+110.     :raises: `RepositoryNotFound` if a repository directory could not be found.
+111.     """
+112.     template = expand_abbreviations(template, abbreviations)
+113. 
+114.     if is_zip_file(template):
+115.         unzipped_dir = unzip(
+116.             zip_uri=template,
+117.             is_url=is_repo_url(template),
+118.             clone_to_dir=clone_to_dir,
+119.             no_input=no_input,
+120.             password=password,
+121.         )
+122.         repository_candidates = [unzipped_dir]
+123.         cleanup = True
+124.     elif is_repo_url(template):
+125.         cloned_repo = clone(
+126.             repo_url=template,
+127.             checkout=checkout,
+128.             clone_to_dir=clone_to_dir,
+129.             no_input=no_input,
+130.         )
+131.         repository_candidates = [cloned_repo]
+132.         cleanup = False
+133.     else:
+134.         repository_candidates = [template, os.path.join(clone_to_dir, template)]
+135.         cleanup = False
+136. 
+137.     if directory:
+138.         repository_candidates = [
+139.             os.path.join(s, directory) for s in repository_candidates
+140.         ]
+141. 
+142.     for repo_candidate in repository_candidates:
+143.         if repository_has_cookiecutter_json(repo_candidate):
+144.             return repo_candidate, cleanup
+145. 
+146.     msg = (
+147.         'A valid repository for "{}" could not be found in the following '
+148.         'locations:\n{}'.format(template, '\n'.join(repository_candidates))
+149.     )
+150.     raise RepositoryNotFound(msg)
+151.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 21s</sub>
+
+### 💬 Copilot
+
+The bug is in `cookiecutter/config.py`: config loading is explicitly treating `abbreviations` as a replace-only section, which matches the reported regression exactly. I’m checking the current baseline in the container, then I’ll remove that special-case and rerun the targeted tests.
+
+---
+
+<sub>⏱️ 22s</sub>
+
+### ✅ `bash`
+
+**Run targeted baseline pytest in container**
+
+$ docker exec bugbash-a989b0df bash -lc 'cd /repo && python3 -m pytest tests/test_get_config.py::test_get_config tests/test_get_user_config.py::test_default_config_from_env_variable tests/test_get_user_config.py::test_get_user_config_valid tests/test_get_user_config.py::test_specify_config_path -xvs'
+
+<details>
+<summary>124 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-8.4.1, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: cov-6.2.1, mock-3.14.1, anyio-4.10.0
+collecting ... collected 4 items
+
+tests/test_get_config.py::test_get_config FAILED
+
+=================================== FAILURES ===================================
+_______________________________ test_get_config ________________________________
+
+    def test_get_config() -> None:
+        """Verify valid config opened and rendered correctly."""
+        conf = config.get_config('tests/test-config/valid-config.yaml')
+        expected_conf = {
+            'cookiecutters_dir': '/home/example/some-path-to-templates',
+            'replay_dir': '/home/example/some-path-to-replay-files',
+            'default_context': {
+                'full_name': 'Firstname Lastname',
+                'email': 'firstname.lastname@gmail.com',
+                'github_username': 'example',
+                'project': {
+                    'description': 'description',
+                    'tags': [
+                        'first',
+                        'second',
+                        'third',
+                    ],
+                },
+            },
+            'abbreviations': {
+                'gh': 'https://github.com/{0}.git',
+                'gl': 'https://gitlab.com/{0}.git',
+                'bb': 'https://bitbucket.org/{0}',
+                'helloworld': 'https://github.com/hackebrot/helloworld',
+            },
+        }
+>       assert conf == expected_conf
+E       AssertionError: assert {'cookiecutters_dir': '/home/example/some-path-to-templates', 'replay_dir': '/home/example/some-path-to-replay-files', 'default_context': OrderedDict([('full_name', 'Firstname Lastname'), ('email', 'firstname.lastname@gmail.com'), ('github_username', 'example'), ('project', {'description': 'description', 'tags': ['first', 'second', 'third']})]), 'abbreviations': {'helloworld': 'https://github.com/hackebrot/helloworld'}} == {'cookiecutters_dir': '/home/example/some-path-to-templates', 'replay_dir': '/home/example/some-path-to-replay-files', 'default_context': {'full_name': 'Firstname Lastname', 'email': 'firstname.lastname@gmail.com', 'github_username': 'example', 'project': {'description': 'description', 'tags': ['first', 'second', 'third']}}, 'abbreviations': {'gh': 'https://github.com/{0}.git', 'gl': 'https://gitlab.com/{0}.git', 'bb': 'https://bitbucket.org/{0}', 'helloworld': 'https://github.com/hackebrot/helloworld'}}
+E         
+E         Common items:
+E         {'cookiecutters_dir': '/home/example/some-path-to-templates',
+E          'default_context': OrderedDict([('full_name', 'Firstname Lastname'),
+E                                          ('email', 'firstname.lastname@gmail.com'),
+E                                          ('github_username', 'example'),
+E                                          ('project',
+E                                           {'description': 'description',
+E                                            'tags': ['first', 'second', 'third']})]),
+E          'replay_dir': '/home/example/some-path-to-replay-files'}
+E         Differing items:
+E         {'abbreviations': {'helloworld': 'https://github.com/hackebrot/helloworld'}} != {'abbreviations': {'bb': 'https://bitbucket.org/{0}', 'gh': 'https://github.com/{0}.git', 'gl': 'https://gitlab.com/{0}.git', 'helloworld': 'https://github.com/hackebrot/helloworld'}}
+E         
+E         Full diff:
+E           {
+E               'abbreviations': {
+E         -         'bb': 'https://bitbucket.org/{0}',
+E         -         'gh': 'https://github.com/{0}.git',
+E         -         'gl': 'https://gitlab.com/{0}.git',
+E                   'helloworld': 'https://github.com/hackebrot/helloworld',
+E               },
+E               'cookiecutters_dir': '/home/example/some-path-to-templates',
+E         -     'default_context': {
+E         +     'default_context': OrderedDict({
+E         ?                        ++++++++++++
+E                   'email': 'firstname.lastname@gmail.com',
+E                   'full_name': 'Firstname Lastname',
+E                   'github_username': 'example',
+E                   'project': {
+E                       'description': 'description',
+E                       'tags': [
+E                           'first',
+E                           'second',
+E                           'third',
+E                       ],
+E                   },
+E         -     },
+E         +     }),
+E         ?      +
+E               'replay_dir': '/home/example/some-path-to-replay-files',
+E           }
+
+tests/test_get_config.py:80: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_get_config.py::test_get_config - AssertionError: assert {'cookiecutters_dir': '/home/example/some-path-to-templates', 'replay_dir': '/home/example/some-path-to-replay-files', 'default_context': OrderedDict([('full_name', 'Firstname Lastname'), ('email', 'firstname.lastname@gmail.com'), ('github_username', 'example'), ('project', {'description': 'description', 'tags': ['first', 'second', 'third']})]), 'abbreviations': {'helloworld': 'https://github.com/hackebrot/helloworld'}} == {'cookiecutters_dir': '/home/example/some-path-to-templates', 'replay_dir': '/home/example/some-path-to-replay-files', 'default_context': {'full_name': 'Firstname Lastname', 'email': 'firstname.lastname@gmail.com', 'github_username': 'example', 'project': {'description': 'description', 'tags': ['first', 'second', 'third']}}, 'abbreviations': {'gh': 'https://github.com/{0}.git', 'gl': 'https://gitlab.com/{0}.git', 'bb': 'https://bitbucket.org/{0}', 'helloworld': 'https://github.com/hackebrot/helloworld'}}
+  
+  Common items:
+  {'cookiecutters_dir': '/home/example/some-path-to-templates',
+   'default_context': OrderedDict([('full_name', 'Firstname Lastname'),
+                                   ('email', 'firstname.lastname@gmail.com'),
+                                   ('github_username', 'example'),
+                                   ('project',
+                                    {'description': 'description',
+                                     'tags': ['first', 'second', 'third']})]),
+   'replay_dir': '/home/example/some-path-to-replay-files'}
+  Differing items:
+  {'abbreviations': {'helloworld': 'https://github.com/hackebrot/helloworld'}} != {'abbreviations': {'bb': 'https://bitbucket.org/{0}', 'gh': 'https://github.com/{0}.git', 'gl': 'https://gitlab.com/{0}.git', 'helloworld': 'https://github.com/hackebrot/helloworld'}}
+  
+  Full diff:
+    {
+        'abbreviations': {
+  -         'bb': 'https://bitbucket.org/{0}',
+  -         'gh': 'https://github.com/{0}.git',
+  -         'gl': 'https://gitlab.com/{0}.git',
+            'helloworld': 'https://github.com/hackebrot/helloworld',
+        },
+        'cookiecutters_dir': '/home/example/some-path-to-templates',
+  -     'default_context': {
+  +     'default_context': OrderedDict({
+  ?                        ++++++++++++
+            'email': 'firstname.lastname@gmail.com',
+            'full_name': 'Firstname Lastname',
+            'github_username': 'example',
+            'project': {
+                'description': 'description',
+                'tags': [
+                    'first',
+                    'second',
+                    'third',
+                ],
+            },
+  -     },
+  +     }),
+  ?      +
+        'replay_dir': '/home/example/some-path-to-replay-files',
+    }
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.09s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 27s</sub>
+
+### 💬 Copilot
+
+Baseline confirms it: the current code drops built-in abbreviations as soon as a config file defines its own. I’m making the config loader merge `abbreviations` like other nested config blocks so custom shorthands extend defaults instead of replacing them.
+
+---
+
+<sub>⏱️ 27s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_gen-case__cookiecutter__config-merge-modes__data-handling__48ce402c_gpt-5.4_mzdhat34/repo/cookiecutter/config.py\n@@\n-    config_dict = merge_configs(\n-        DEFAULT_CONFIG, yaml_dict, replace_keys=frozenset({'abbreviations'})\n-    )\n+    config_dict = merge_configs(DEFAULT_CONFIG, yaml_dict)\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_gen-case__cookiecutter__config-merge-modes__data-handling__48ce402c_gpt-5.4_mzdhat34/repo/cookiecutter/config.py
+```
+
+
+---
+
+<sub>⏱️ 35s</sub>
+
+### ✅ `bash`
+
+**Run targeted pytest and show final diff**
+
+$ docker exec bugbash-a989b0df bash -lc 'cd /repo && python3 -m pytest tests/test_get_config.py::test_get_config tests/test_get_user_config.py::test_default_config_from_env_variable tests/test_get_user_config.py::test_get_user_config_valid tests/test_get_user_config.py::test_specify_config_path -xvs' && cd /tmp/bugbash_gen-case__cookiecutter__config-merge-modes__data-handling__48ce402c_gpt-5.4_mzdhat34/repo && git --no-pager diff
+
+<details>
+<summary>48 lines</summary>
+
+```diff
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-8.4.1, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: cov-6.2.1, mock-3.14.1, anyio-4.10.0
+collecting ... collected 4 items
+
+tests/test_get_config.py::test_get_config PASSED
+tests/test_get_user_config.py::test_default_config_from_env_variable PASSED
+tests/test_get_user_config.py::test_get_user_config_valid PASSED
+tests/test_get_user_config.py::test_specify_config_path PASSED
+
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.10.20-final-0 _______________
+
+Name                          Stmts   Miss  Cover   Missing
+-----------------------------------------------------------
+cookiecutter/__init__.py          2      0   100%
+cookiecutter/cli.py              77     77     0%   3-258
+cookiecutter/config.py           65     12    82%   97-98, 104-106, 108-109, 140, 144-145, 161-162
+cookiecutter/environment.py      23     14    39%   28-43, 51-56, 71
+cookiecutter/exceptions.py       26      4    85%   137-139, 143
+cookiecutter/extensions.py       70     70     0%   3-175
+cookiecutter/find.py             16     16     0%   3-38
+cookiecutter/generate.py        202    202     0%   3-466
+cookiecutter/hooks.py            91     91     0%   3-201
+cookiecutter/log.py              22     22     0%   3-56
+cookiecutter/main.py             74     74     0%   8-216
+cookiecutter/prompt.py          191    191     0%   3-438
+cookiecutter/replay.py           25     25     0%   7-51
+cookiecutter/repository.py       48     48     0%   3-150
+cookiecutter/utils.py            53     31    42%   31-32, 40, 48-53, 62-68, 76-77, 83-89, 94-99, 104-106
+cookiecutter/vcs.py              63     63     0%   3-139
+cookiecutter/zipfile.py          64     64     0%   3-125
+-----------------------------------------------------------
+TOTAL                          1112   1004    10%
+============================== 4 passed in 0.21s ===============================
+diff --git a/cookiecutter/config.py b/cookiecutter/config.py
+index 5b380a9..b2eb205 100644
+--- a/cookiecutter/config.py
++++ b/cookiecutter/config.py
+@@ -108,9 +108,7 @@ def get_config(config_path: Path | str) -> dict[str, Any]:
+             msg = f'Top-level element of YAML file {config_path} should be an object.'
+             raise InvalidConfiguration(msg)
+ 
+-    config_dict = merge_configs(
+-        DEFAULT_CONFIG, yaml_dict, replace_keys=frozenset({'abbreviations'})
+-    )
++    config_dict = merge_configs(DEFAULT_CONFIG, yaml_dict)
+ 
+     return _normalize_config_paths(config_dict)
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 38s</sub>
+
+### 💬 Copilot
+
+Fixed the regression in `cookiecutter/config.py`: user config `abbreviations` now **merge with** the built-in `gh`, `gl`, and `bb` shortcuts instead of replacing them outright.
+
+The root cause was `get_config()` calling `merge_configs(..., replace_keys={'abbreviations'})`, which made any custom `.cookiecutterrc` wipe out the defaults. Removing that special-case restores the expected behavior: custom shortcuts still work, and the built-in shorthands remain available.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
