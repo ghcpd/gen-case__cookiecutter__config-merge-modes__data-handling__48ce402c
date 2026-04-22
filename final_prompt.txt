@@ -1,0 +1,57 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: cookiecutter/cookiecutter
+- Local repo: /tmp/bugbash_gen-case__cookiecutter__config-merge-modes__data-handling__48ce402c_claude-opus-4.6_3xaw390a/repo  (read & edit files here)
+- Docker container: bugbash-c78537b5  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Built-in shortcuts like gh: stopped working after upgrading
+
+I just updated cookiecutter to the latest version and now I'm getting errors when trying to use the built-in GitHub shorthand to create projects.
+
+I've been using `cookiecutter gh:audreyr/cookiecutter-pypackage` for months and it always worked fine. After the upgrade, it no longer resolves to the GitHub URL. It seems like it can't find the shortcut anymore.
+
+I have a custom `.cookiecutterrc` file where I define a couple of my own shortcuts for internal repos at my company. Something like:
+
+```yaml
+abbreviations:
+    internal-api: "https://gitlab.mycompany.com/templates/api-template"
+```
+
+My custom shortcuts still work fine, but the standard ones that come out of the box (like `gh:`, `gl:`, `bb:`) seem to have disappeared. If I remove my config file entirely, the built-in shortcuts come back. It's like having a config file with custom shortcuts causes the default ones to go away.
+
+I'm on Python 3.10 on Ubuntu 22.04. I tried reinstalling cookiecutter from scratch but same result. Maybe the YAML parsing changed or something? Or could this be related to the PyYAML version?
+
+This is pretty annoying because our team's onboarding docs tell people to set up their `.cookiecutterrc` with company shortcuts and then use `gh:` for open source templates. Now that workflow is completely broken — people have to type out full GitHub URLs.
+
+Anyone else seeing this?
+
+## Setup (if needed)
+```bash
+docker exec bugbash-c78537b5 bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_gen-case__cookiecutter__config-merge-modes__data-handling__48ce402c_claude-opus-4.6_3xaw390a/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-c78537b5 bash -c "cd /repo && python3 -m pytest tests/test_get_config.py::test_get_config tests/test_get_user_config.py::test_default_config_from_env_variable tests/test_get_user_config.py::test_get_user_config_valid tests/test_get_user_config.py::test_specify_config_path -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__cookiecutter__config-merge-modes__data-handling__48ce402c_claude-opus-4.6_3xaw390a/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__cookiecutter__config-merge-modes__data-handling__48ce402c_claude-opus-4.6_3xaw390a/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-c78537b5 bash -c "cd /repo && python3 -m pytest tests/test_get_config.py::test_get_config tests/test_get_user_config.py::test_default_config_from_env_variable tests/test_get_user_config.py::test_get_user_config_valid tests/test_get_user_config.py::test_specify_config_path -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__cookiecutter__config-merge-modes__data-handling__48ce402c_claude-opus-4.6_3xaw390a/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.

@@ -108,9 +108,7 @@ def get_config(config_path: Path | str) -> dict[str, Any]:
             msg = f'Top-level element of YAML file {config_path} should be an object.'
             raise InvalidConfiguration(msg)
 
-    config_dict = merge_configs(
-        DEFAULT_CONFIG, yaml_dict, replace_keys=frozenset({'abbreviations'})
-    )
+    config_dict = merge_configs(DEFAULT_CONFIG, yaml_dict)
 
     return _normalize_config_paths(config_dict)
 
